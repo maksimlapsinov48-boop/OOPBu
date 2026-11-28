@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Вход — OOPB(u){% endblock %}{% block content %}
+<section class="login-panel"><div class="eyebrow">ЗАКРЫТЫЙ РАЗДЕЛ</div><h1>АВТОРИЗАЦИЯ</h1><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><label>ПАРОЛЬ АДМИНИСТРАТОРА<input type="password" name="password" required autocomplete="current-password"></label><button>ВОЙТИ</button></form></section>
+{% endblock %}

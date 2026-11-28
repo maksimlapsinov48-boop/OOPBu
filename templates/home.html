@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}OOPB(u) — Главная{% endblock %}{% block content %}
+<section class="hero">
+  <img class="hero-emblem" src="{{ url_for('static', filename='emblem.png') }}" alt="Герб OOPB(u)">
+  <h1>OOPB(u)</h1>
+  <div class="rule"></div>
+  <a class="primary-link" href="{{ url_for('registry') }}">ОТКРЫТЬ РЕЕСТР <span>↗</span></a>
+</section>
+{% endblock %}

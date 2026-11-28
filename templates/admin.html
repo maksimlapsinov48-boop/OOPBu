@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Управление — OOPB(u){% endblock %}{% block content %}
+<div class="page-head"><div class="eyebrow">ЗАКРЫТЫЙ РАЗДЕЛ / АДМИНИСТРАТОР</div><h1>УПРАВЛЕНИЕ РЕЕСТРОМ</h1></div>
+<section class="admin-box"><h2>НОВАЯ КАРТОЧКА</h2><form class="admin-form" action="{{ url_for('add_record') }}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>НОМЕР ДЕЛА<input name="code" placeholder="OOPB-002" required maxlength="24"></label>
+<label>КОДОВОЕ ИМЯ<input name="codename" required maxlength="80"></label>
+<label>ОСНОВАНИЕ ЗАПИСИ<input name="reason" required maxlength="200"></label>
+<label>СТАТУС<select name="status"><option>В РОЗЫСКЕ</option><option>В АРХИВЕ</option><option>ЗАКРЫТО</option></select></label>
+<label class="file-label">ФОТОГРАФИЯ<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"></label>
+<button>ДОБАВИТЬ В РЕЕСТР</button></form></section>
+<section class="admin-box"><h2>СУЩЕСТВУЮЩИЕ ЗАПИСИ</h2>{% for r in records %}<div class="admin-row"><div><b>{{ r.code }} — {{ r.codename }}</b><small>{{ r.reason }}</small></div><form method="post" action="{{ url_for('delete_record', record_id=r.id) }}" onsubmit="return confirm('Удалить карточку?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="danger">УДАЛИТЬ</button></form></div>{% endfor %}</section>
+<form method="post" action="{{ url_for('logout') }}" class="logout"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="secondary">ВЫЙТИ</button></form>
+{% endblock %}
