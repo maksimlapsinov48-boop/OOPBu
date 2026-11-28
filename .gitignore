@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+oopbu.db
+static/uploads/*
+!static/uploads/bard.png
