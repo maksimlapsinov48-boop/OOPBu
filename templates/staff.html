@@ -15,7 +15,7 @@
     <article class="staff-card">
         <div class="staff-photo">
             {% if member.image %}
-            <img src="{{ url_for('static', filename='uploads/' + member.image) }}"
+            <img src="{% if member.image.startswith('http') %}{{ member.image }}{% else %}{{ url_for('static', filename='uploads/' + member.image) }}{% endif %}"
                  alt="{{ member.name }}">
             {% else %}
             <div class="no-image">ФОТО<br>ОТСУТСТВУЕТ</div>
