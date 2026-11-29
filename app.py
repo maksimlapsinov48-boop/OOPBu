@@ -453,7 +453,7 @@ def add_record():
 
         flash("Карточка добавлена.", "success")
 
-    except (ValueError, *DB_INTEGRITY_ERRORS) as e:
+    except (ValueError, RuntimeError, *DB_INTEGRITY_ERRORS) as e:
         flash(str(e) or "Не удалось добавить карточку.", "error")
 
     return redirect(url_for("admin"))
@@ -584,7 +584,7 @@ def add_staff():
 
         flash("Сотрудник добавлен.", "success")
 
-    except ValueError as e:
+    except (ValueError, RuntimeError) as e:
         flash(str(e), "error")
 
     return redirect(url_for("admin"))
