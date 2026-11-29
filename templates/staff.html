@@ -1,0 +1,53 @@
+
+{% extends "base.html" %}
+{% block title %}Лучшие сотрудники — OOPB(u){% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">КАДРОВЫЙ АРХИВ / ДОСТИЖЕНИЯ</div>
+    <h1>ЛУЧШИЕ СОТРУДНИКИ</h1>
+    <p>ОТЛИЧИВШИЕСЯ СОТРУДНИКИ И ИХ ЗАСЛУГИ</p>
+</div>
+
+{% if members %}
+<div class="staff-grid">
+    {% for member in members %}
+    <article class="staff-card">
+        <div class="staff-photo">
+            {% if member.image %}
+            <img src="{{ url_for('static', filename='uploads/' + member.image) }}"
+                 alt="{{ member.name }}">
+            {% else %}
+            <div class="no-image">ФОТО<br>ОТСУТСТВУЕТ</div>
+            {% endif %}
+        </div>
+
+        <div class="staff-info">
+            <div class="eyebrow">ОТЛИЧИВШИЙСЯ СОТРУДНИК</div>
+            <h2>{{ member.name }}</h2>
+            <div class="staff-position">{{ member.position }}</div>
+
+            {% if member.rank %}
+            <div class="field-label">ЗВАНИЕ</div>
+            <p>{{ member.rank }}</p>
+            {% endif %}
+
+            {% if member.awards %}
+            <div class="field-label">НАГРАДЫ</div>
+            <p>{{ member.awards }}</p>
+            {% endif %}
+
+            {% if member.merits %}
+            <div class="field-label">ЗАСЛУГИ</div>
+            <p>{{ member.merits }}</p>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    СПИСОК СОТРУДНИКОВ ПОКА ПУСТ
+</div>
+{% endif %}
+{% endblock %}
