@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+{% block title %}История организации — OOPB(u){% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">АРХИВ / ЛЕТОПИСЬ</div>
+    <h1>ИСТОРИЯ ОРГАНИЗАЦИИ</h1>
+    <p>ХРОНИКА СОБЫТИЙ И ЭТАПОВ РАЗВИТИЯ</p>
+</div>
+
+{% if entries %}
+<div class="history-list">
+    {% for entry in entries %}
+    <article class="history-entry">
+        <div class="history-date">{{ entry.event_date }}</div>
+        <div class="history-content">
+            <h2>{{ entry.title }}</h2>
+            <p>{{ entry.description }}</p>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    ИСТОРИЧЕСКИЕ ЗАПИСИ ПОКА ОТСУТСТВУЮТ
+</div>
+{% endif %}
+{% endblock %}
