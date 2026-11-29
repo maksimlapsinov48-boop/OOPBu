@@ -9,7 +9,13 @@
 <div class="notice">ВЫМЫШЛЕННЫЙ ПРОЕКТ · НЕ ЯВЛЯЕТСЯ ГОСУДАРСТВЕННЫМ РЕСУРСОМ</div>
 <header class="topbar">
   <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='emblem.png') }}" alt="Эмблема OOPB(u)"><span>OOPB(u)</span></a>
-  <nav><a href="{{ url_for('home') }}">ГЛАВНАЯ</a><a href="{{ url_for('registry') }}">РЕЕСТР</a><a href="{{ url_for('login') }}">ВХОД</a></nav>
+  <nav>
+    <a href="{{ url_for('home') }}">ГЛАВНАЯ</a>
+    <a href="{{ url_for('registry') }}">РЕЕСТР</a>
+    <a href="{{ url_for('history') }}">ИСТОРИЯ ОРГАНИЗАЦИИ</a>
+    <a href="{{ url_for('staff') }}">ЛУЧШИЕ СОТРУДНИКИ</a>
+    <a href="{{ url_for('login') }}">ВХОД</a>
+</nav>
 </header>
 <main>{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}{% block content %}{% endblock %}</main>
 <footer><span>OOPB(u) · АРХИВНЫЙ ПОРТАЛ</span><span>УЧЕБНЫЙ / ХУДОЖЕСТВЕННЫЙ МАКЕТ</span></footer>
