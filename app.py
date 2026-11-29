@@ -1,6 +1,11 @@
 
 import os
 import re
+import json
+import urllib.request
+import urllib.error
+import urllib.parse
+from io import BytesIO
 import sqlite3
 import psycopg
 from psycopg.rows import dict_row
@@ -60,7 +65,10 @@ class DBConnection:
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
-        return self.connection.__exit__(exc_type, exc_value, traceback)
+        try:
+            return self.connection.__exit__(exc_type, exc_value, traceback)
+        finally:
+            self.connection.close()
 
     def execute(self, query, params=()):
         if self.is_postgres:
@@ -231,36 +239,85 @@ def protect_posts():
 
 # ---------------- IMAGES ----------------
 
+def storage_settings():
+    base_url = os.environ.get('SUPABASE_URL', '').rstrip('/')
+    api_key = os.environ.get('SUPABASE_SERVICE_ROLE_KEY', '')
+    bucket = os.environ.get('SUPABASE_BUCKET', 'oopbu-uploads')
+    if base_url and api_key:
+        return base_url, api_key, bucket
+    return None
+
+
+def storage_request(method, path, body=None, content_type='application/json'):
+    config = storage_settings()
+    if not config:
+        raise RuntimeError('Не настроено постоянное хранилище изображений.')
+    base_url, api_key, _bucket = config
+    headers = {
+        'apikey': api_key,
+        'Authorization': f'Bearer {api_key}',
+        'Content-Type': content_type,
+    }
+    req = urllib.request.Request(base_url + path, data=body, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            return response.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode('utf-8', errors='replace')
+        app.logger.error('Supabase Storage error %s: %s', exc.code, detail)
+        raise RuntimeError('Не удалось сохранить изображение в облачное хранилище.') from exc
+    except urllib.error.URLError as exc:
+        app.logger.error('Supabase Storage connection error: %s', exc)
+        raise RuntimeError('Не удалось подключиться к облачному хранилищу.') from exc
+
+
 def save_image(file):
     if not file or not file.filename:
         return None
-
     ext = Path(secure_filename(file.filename)).suffix.lower()
-
     if ext not in ALLOWED_EXTENSIONS:
-        raise ValueError("Поддерживаются PNG, JPG, JPEG и WEBP.")
-
-    name = secrets.token_hex(16) + ext
-    target = UPLOAD_DIR / name
-
-    file.save(target)
-
+        raise ValueError('Поддерживаются PNG, JPG, JPEG и WEBP.')
+    data = file.read(MAX_IMAGE_BYTES + 1)
+    if len(data) > MAX_IMAGE_BYTES:
+        raise ValueError('Изображение должно быть не больше 8 МБ.')
     try:
-        with Image.open(target) as im:
+        with Image.open(BytesIO(data)) as im:
             im.verify()
     except Exception:
-        target.unlink(missing_ok=True)
-        raise ValueError("Файл не является корректным изображением.")
-
-    return name
+        raise ValueError('Файл не является корректным изображением.')
+    config = storage_settings()
+    name = secrets.token_hex(16) + ext
+    if not config:
+        (UPLOAD_DIR / name).write_bytes(data)
+        return name
+    base_url, _api_key, bucket = config
+    mime = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp'}[ext]
+    object_path = 'uploads/' + name
+    encoded_bucket = urllib.parse.quote(bucket, safe='')
+    encoded_path = urllib.parse.quote(object_path, safe='/')
+    storage_request('POST', '/storage/v1/object/' + encoded_bucket + '/' + encoded_path, data, mime)
+    return base_url + '/storage/v1/object/public/' + encoded_bucket + '/' + encoded_path
 
 
 def remove_image(name):
-    if name and name != "bard.png":
-        path = UPLOAD_DIR / name
-        if path.exists():
-            path.unlink()
-
+    if not name or name == 'bard.png':
+        return
+    config = storage_settings()
+    if name.startswith('http://') or name.startswith('https://'):
+        if not config:
+            return
+        base_url, _api_key, bucket = config
+        prefix = base_url + '/storage/v1/object/public/' + urllib.parse.quote(bucket, safe='') + '/'
+        if not name.startswith(prefix):
+            return
+        object_path = urllib.parse.unquote(name[len(prefix):])
+        encoded_bucket = urllib.parse.quote(bucket, safe='')
+        body = json.dumps({'prefixes': [object_path]}).encode('utf-8')
+        storage_request('DELETE', '/storage/v1/object/' + encoded_bucket, body)
+        return
+    local_path = UPLOAD_DIR / Path(name).name
+    if local_path.exists():
+        local_path.unlink()
 
 # ---------------- MAIN PAGES ----------------
 
