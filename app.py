@@ -645,7 +645,7 @@ def edit_staff(member_id):
 
         flash("Данные сотрудника обновлены.", "success")
 
-    except ValueError as e:
+    except (ValueError, RuntimeError) as e:
         flash(str(e), "error")
 
     return redirect(url_for("admin"))
