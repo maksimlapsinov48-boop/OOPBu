@@ -1,13 +1,177 @@
-{% extends "base.html" %}{% block title %}Управление — OOPB(u){% endblock %}{% block content %}
-<div class="page-head"><div class="eyebrow">ЗАКРЫТЫЙ РАЗДЕЛ / АДМИНИСТРАТОР</div><h1>УПРАВЛЕНИЕ РЕЕСТРОМ</h1></div>
-<section class="admin-box"><h2>НОВАЯ КАРТОЧКА</h2><form class="admin-form" action="{{ url_for('add_record') }}" method="post" enctype="multipart/form-data">
-<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-<label>НОМЕР ДЕЛА<input name="code" placeholder="OOPB-002" required maxlength="24"></label>
-<label>КОДОВОЕ ИМЯ<input name="codename" required maxlength="80"></label>
-<label>ОСНОВАНИЕ ЗАПИСИ<input name="reason" required maxlength="200"></label>
-<label>СТАТУС<select name="status"><option>В РОЗЫСКЕ</option><option>В АРХИВЕ</option><option>ЗАКРЫТО</option></select></label>
-<label class="file-label">ФОТОГРАФИЯ<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"></label>
-<button>ДОБАВИТЬ В РЕЕСТР</button></form></section>
-<section class="admin-box"><h2>СУЩЕСТВУЮЩИЕ ЗАПИСИ</h2>{% for r in records %}<div class="admin-row"><div><b>{{ r.code }} — {{ r.codename }}</b><small>{{ r.reason }}</small></div><form method="post" action="{{ url_for('delete_record', record_id=r.id) }}" onsubmit="return confirm('Удалить карточку?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="danger">УДАЛИТЬ</button></form></div>{% endfor %}</section>
-<form method="post" action="{{ url_for('logout') }}" class="logout"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="secondary">ВЫЙТИ</button></form>
+
+{% extends "base.html" %}
+{% block title %}Управление — OOPB(u){% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div class="eyebrow">ЗАКРЫТЫЙ РАЗДЕЛ / АДМИНИСТРАТОР</div>
+    <h1>УПРАВЛЕНИЕ ОРГАНИЗАЦИЕЙ</h1>
+</div>
+
+<!-- РЕЕСТР -->
+<section class="admin-box">
+    <h2>НОВАЯ КАРТОЧКА РЕЕСТРА</h2>
+    <form class="admin-form" action="{{ url_for('add_record') }}"
+          method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+        <label>НОМЕР ДЕЛА
+            <input name="code" placeholder="OOPB-002" required maxlength="24">
+        </label>
+
+        <label>КОДОВОЕ ИМЯ
+            <input name="codename" required maxlength="80">
+        </label>
+
+        <label>ОСНОВАНИЕ ЗАПИСИ
+            <input name="reason" required maxlength="200">
+        </label>
+
+        <label>СТАТУС
+            <select name="status">
+                <option>В РОЗЫСКЕ</option>
+                <option>В АРХИВЕ</option>
+                <option>ЗАКРЫТО</option>
+            </select>
+        </label>
+
+        <label class="file-label">ФОТОГРАФИЯ
+            <input type="file" name="photo" accept="image/png,image/jpeg,image/webp">
+        </label>
+
+        <button>ДОБАВИТЬ В РЕЕСТР</button>
+    </form>
+</section>
+
+<section class="admin-box">
+    <h2>СУЩЕСТВУЮЩИЕ ЗАПИСИ</h2>
+
+    {% for r in records %}
+    <div class="admin-row">
+        <div>
+            <b>{{ r.code }} — {{ r.codename }}</b>
+            <small>{{ r.reason }}</small>
+        </div>
+
+        <form method="post"
+              action="{{ url_for('delete_record', record_id=r.id) }}"
+              onsubmit="return confirm('Удалить карточку?')">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="danger">УДАЛИТЬ</button>
+        </form>
+    </div>
+    {% endfor %}
+</section>
+
+<!-- ИСТОРИЯ -->
+<section class="admin-box">
+    <h2>ДОБАВИТЬ СОБЫТИЕ В ИСТОРИЮ</h2>
+
+    <form class="admin-form"
+          action="{{ url_for('add_history') }}" method="post">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+        <label>ДАТА СОБЫТИЯ
+            <input type="date" name="event_date" required>
+        </label>
+
+        <label>НАЗВАНИЕ СОБЫТИЯ
+            <input name="title" required maxlength="150">
+        </label>
+
+        <label class="file-label">ОПИСАНИЕ
+            <textarea name="description" rows="5" required maxlength="5000"></textarea>
+        </label>
+
+        <button>ДОБАВИТЬ В ИСТОРИЮ</button>
+    </form>
+</section>
+
+<section class="admin-box">
+    <h2>ИСТОРИЧЕСКИЕ ЗАПИСИ</h2>
+
+    {% for entry in entries %}
+    <div class="admin-row">
+        <div>
+            <b>{{ entry.event_date }} — {{ entry.title }}</b>
+            <small>{{ entry.description }}</small>
+        </div>
+
+        <form method="post"
+              action="{{ url_for('delete_history', entry_id=entry.id) }}"
+              onsubmit="return confirm('Удалить событие?')">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="danger">УДАЛИТЬ</button>
+        </form>
+    </div>
+    {% else %}
+    <p>История пока пуста.</p>
+    {% endfor %}
+</section>
+
+<!-- СОТРУДНИКИ -->
+<section class="admin-box">
+    <h2>ДОБАВИТЬ СОТРУДНИКА</h2>
+
+    <form class="admin-form"
+          action="{{ url_for('add_staff') }}"
+          method="post" enctype="multipart/form-data">
+
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+        <label>ИМЯ СОТРУДНИКА
+            <input name="name" required maxlength="100">
+        </label>
+
+        <label>ДОЛЖНОСТЬ
+            <input name="position" required maxlength="120">
+        </label>
+
+        <label>ЗВАНИЕ
+            <input name="rank" maxlength="120">
+        </label>
+
+        <label>НАГРАДЫ
+            <input name="awards" maxlength="1000">
+        </label>
+
+        <label class="file-label">ЗАСЛУГИ
+            <textarea name="merits" rows="4" maxlength="3000"></textarea>
+        </label>
+
+        <label class="file-label">ФОТОГРАФИЯ
+            <input type="file" name="photo" accept="image/png,image/jpeg,image/webp">
+        </label>
+
+        <button>ДОБАВИТЬ СОТРУДНИКА</button>
+    </form>
+</section>
+
+<section class="admin-box">
+    <h2>СПИСОК СОТРУДНИКОВ</h2>
+
+    {% for member in members %}
+    <div class="admin-row">
+        <div>
+            <b>{{ member.name }}</b>
+            <small>{{ member.position }} · {{ member.rank or 'Звание не указано' }}</small>
+        </div>
+
+        <form method="post"
+              action="{{ url_for('delete_staff', member_id=member.id) }}"
+              onsubmit="return confirm('Удалить сотрудника?')">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="danger">УДАЛИТЬ</button>
+        </form>
+    </div>
+    {% else %}
+    <p>Список сотрудников пока пуст.</p>
+    {% endfor %}
+</section>
+
+<form method="post" action="{{ url_for('logout') }}" class="logout">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="secondary">ВЫЙТИ</button>
+</form>
+
 {% endblock %}
